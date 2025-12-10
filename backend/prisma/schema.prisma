@@ -1,0 +1,163 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  babies Baby[]
+}
+
+model Baby {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  dob         DateTime
+  gender      String?
+  avatarColor String?  @default("#22d3ee")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feedingSessions   FeedingSession[]
+  diaperLogs        DiaperLog[]
+  sleepSessions     SleepSession[]
+  cryAnalyses       CryAnalysis[]
+  growthEntries     GrowthEntry[]
+  babyVaccinations  BabyVaccination[]
+  reminders         Reminder[]
+}
+
+model FeedingSession {
+  id             String   @id @default(cuid())
+  babyId         String
+  type           String   // "nursing" | "bottle" | "solids"
+  startTime      DateTime
+  endTime        DateTime?
+  durationSeconds Int?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, startTime])
+}
+
+model DiaperLog {
+  id        String   @id @default(cuid())
+  babyId    String
+  type      String   // "wet" | "dirty" | "mixed"
+  timestamp DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, timestamp])
+}
+
+model SleepSession {
+  id             String   @id @default(cuid())
+  babyId         String
+  startTime      DateTime
+  endTime        DateTime?
+  durationSeconds Int?
+  classification String   // "nap" | "night"
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, startTime])
+}
+
+model CryAnalysis {
+  id               String   @id @default(cuid())
+  babyId           String
+  audioMetaJson    String?  // JSON: { filename, duration }
+  resultType       String   // "Hunger" | "Sleepiness" | "Discomfort" | "Pain" | "Colic"
+  confidence       Float
+  recommendedAction String?
+  rawResultJson    String?  // Full AI response JSON
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, createdAt])
+}
+
+model GrowthEntry {
+  id                String   @id @default(cuid())
+  babyId            String
+  date              DateTime @default(now())
+  weightKg          Float?
+  heightCm          Float?
+  headCircumferenceCm Float?
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, date])
+}
+
+model VaccinationSchedule {
+  id                 String   @id @default(cuid())
+  name               String
+  recommendedAgeWeeks Int
+  description        String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  babyVaccinations BabyVaccination[]
+}
+
+model BabyVaccination {
+  id                   String   @id @default(cuid())
+  babyId               String
+  vaccinationScheduleId String
+  status               String   // "pending" | "upcoming" | "completed" | "overdue"
+  scheduledDate        DateTime?
+  completedDate        DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  baby                 Baby                 @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  vaccinationSchedule  VaccinationSchedule  @relation(fields: [vaccinationScheduleId], references: [id])
+
+  @@index([babyId])
+}
+
+model Reminder {
+  id         String   @id @default(cuid())
+  babyId     String
+  type       String   // "feeding" | "sleep" | "vaccination" | "custom"
+  configJson String   // JSON: { frequency, time, message, etc. }
+  isActive   Boolean  @default(true)
+  nextRunAt  DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, isActive])
+}
+
