@@ -19,7 +19,7 @@ const Register = () => {
 
     try {
       await register(name, email, password);
-      navigate('/');
+      navigate('/home');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Registration failed');
     } finally {
@@ -29,73 +29,67 @@ const Register = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="glass-card p-8">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/20 mb-4">
-              <Baby className="w-8 h-8 text-primary" />
+      <div className="w-full max-w-sm">
+        <div className="glass-card p-6">
+          <div className="text-center mb-6">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-3">
+              <Baby className="w-6 h-6 text-primary" />
             </div>
-            <h1 className="text-3xl font-bold text-text-primary mb-2">Create Account</h1>
-            <p className="text-text-secondary">Join Infantix Care+</p>
+            <h1 className="text-xl font-medium text-text-primary mb-1">Create Account</h1>
+            <p className="text-sm text-text-secondary">Join Infantix Care+</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="p-3 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-400 text-sm">
+              <div className="p-2.5 rounded-md bg-accent-warning/10 border border-accent-warning/30 text-accent-warning text-sm">
                 {error}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-text-secondary mb-2">
-                Name
-              </label>
+              <label className="block text-sm text-text-secondary mb-1.5">Name</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full px-4 py-2 bg-background-light/50 border border-primary/30 rounded-lg text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="input-field"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-text-secondary mb-2">
-                Email
-              </label>
+              <label className="block text-sm text-text-secondary mb-1.5">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-2 bg-background-light/50 border border-primary/30 rounded-lg text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="input-field"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-text-secondary mb-2">
-                Password
-              </label>
+              <label className="block text-sm text-text-secondary mb-1.5">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                className="w-full px-4 py-2 bg-background-light/50 border border-primary/30 rounded-lg text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="input-field"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full glass-button text-text-primary font-medium disabled:opacity-50"
+              className="w-full glass-button disabled:opacity-50"
             >
               {loading ? 'Creating account...' : 'Register'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-text-secondary">
+          <p className="mt-4 text-center text-sm text-text-secondary">
             Already have an account?{' '}
             <Link to="/login" className="text-primary hover:underline">
               Login
@@ -108,4 +102,3 @@ const Register = () => {
 };
 
 export default Register;
-

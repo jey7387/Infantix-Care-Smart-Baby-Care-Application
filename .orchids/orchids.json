@@ -1,0 +1,8 @@
+{
+  "projectId": "9fb40cc5-ee18-4728-84ff-204c4c4578e0",
+  "createdAt": 1765382645690,
+  "startupCommands": [
+    "cd \"D:\\infantix care+ application\\backend\"; bun run dev",
+    "cd \"D:\\infantix care+ application\\frontend\"; bun run dev"
+  ]
+}

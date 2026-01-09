@@ -11,6 +11,7 @@ export interface Baby {
   dob: string;
   gender?: string;
   avatarColor?: string;
+  photoUrl?: string;
   age?: string;
   ageBreakdown?: {
     years: number;
@@ -33,6 +34,8 @@ export interface FeedingSession {
   startTime: string;
   endTime?: string;
   durationSeconds?: number;
+  side?: 'left' | 'right' | 'both';
+  quantity?: number;
   notes?: string;
   createdAt: string;
 }
@@ -123,4 +126,3 @@ export interface DashboardData {
   dailyStats: DailyStats[];
   reminders: Reminder[];
 }
-

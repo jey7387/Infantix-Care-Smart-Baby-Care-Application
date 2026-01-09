@@ -16,6 +16,20 @@ const createReminderSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+const parseReminderConfig = (reminder: any) => {
+  let config = {};
+  try {
+    config = reminder.configJson ? JSON.parse(reminder.configJson) : {};
+  } catch (e) {
+    config = {};
+  }
+  return {
+    ...reminder,
+    config,
+    configJson: undefined,
+  };
+};
+
 export const getReminders = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { babyId } = req.query;
@@ -31,7 +45,6 @@ export const getReminders = async (req: AuthRequest, res: Response): Promise<voi
       }
       where.babyId = babyId;
     } else {
-      // Get all babies for user and their reminders
       const babies = await prisma.baby.findMany({
         where: { userId: req.userId! },
         select: { id: true },
@@ -49,8 +62,10 @@ export const getReminders = async (req: AuthRequest, res: Response): Promise<voi
       },
     });
 
-    res.json({ reminders });
+    const parsedReminders = reminders.map(parseReminderConfig);
+    res.json({ reminders: parsedReminders });
   } catch (error) {
+    console.error('Error fetching reminders:', error);
     res.status(500).json({ error: 'Failed to fetch reminders' });
   }
 };
@@ -68,7 +83,6 @@ export const createReminder = async (req: AuthRequest, res: Response): Promise<v
       return;
     }
 
-    // Calculate nextRunAt based on config
     let nextRunAt: Date | null = null;
     if (data.config.date) {
       nextRunAt = new Date(data.config.date);
@@ -86,7 +100,8 @@ export const createReminder = async (req: AuthRequest, res: Response): Promise<v
 
     const reminder = await prisma.reminder.create({
       data: {
-        ...data,
+        babyId: data.babyId,
+        type: data.type,
         configJson: JSON.stringify(data.config),
         isActive: data.isActive ?? true,
         nextRunAt,
@@ -98,8 +113,9 @@ export const createReminder = async (req: AuthRequest, res: Response): Promise<v
       },
     });
 
-    res.status(201).json({ reminder });
+    res.status(201).json({ reminder: parseReminderConfig(reminder) });
   } catch (error) {
+    console.error('Error creating reminder:', error);
     if (error instanceof z.ZodError) {
       res.status(400).json({ error: 'Validation error', details: error.errors });
       return;
@@ -142,8 +158,9 @@ export const updateReminder = async (req: AuthRequest, res: Response): Promise<v
       },
     });
 
-    res.json({ reminder: updated });
+    res.json({ reminder: parseReminderConfig(updated) });
   } catch (error) {
+    console.error('Error updating reminder:', error);
     res.status(500).json({ error: 'Failed to update reminder' });
   }
 };
@@ -170,7 +187,7 @@ export const deleteReminder = async (req: AuthRequest, res: Response): Promise<v
     await prisma.reminder.delete({ where: { id } });
     res.json({ message: 'Reminder deleted successfully' });
   } catch (error) {
+    console.error('Error deleting reminder:', error);
     res.status(500).json({ error: 'Failed to delete reminder' });
   }
 };
-

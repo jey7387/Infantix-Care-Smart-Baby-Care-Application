@@ -1,12 +1,16 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Edit2, Trash2, Baby } from 'lucide-react';
+import { Plus, Edit2, Trash2, Baby, ArrowLeft } from 'lucide-react';
 import { useBaby } from '../context/BabyContext';
 import { babyService } from '../services/babyService';
 import PageHeader from '../components/PageHeader';
 import GlassCard from '../components/GlassCard';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const Profiles = () => {
+  const navigate = useNavigate();
   const { selectedBaby, setSelectedBaby, refreshBabies } = useBaby();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
@@ -14,7 +18,7 @@ const Profiles = () => {
   const [name, setName] = useState('');
   const [dob, setDob] = useState('');
   const [gender, setGender] = useState('');
-  const [avatarColor, setAvatarColor] = useState('#22d3ee');
+  const [avatarColor, setAvatarColor] = useState('#7B6CFF');
 
   const { data: babiesData, isLoading } = useQuery({
     queryKey: ['babies'],
@@ -53,7 +57,7 @@ const Profiles = () => {
     setName('');
     setDob('');
     setGender('');
-    setAvatarColor('#22d3ee');
+    setAvatarColor('#7B6CFF');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -73,8 +77,15 @@ const Profiles = () => {
     setName(baby.name);
     setDob(baby.dob.split('T')[0]);
     setGender(baby.gender || '');
-    setAvatarColor(baby.avatarColor || '#22d3ee');
+    setAvatarColor(baby.avatarColor || '#7B6CFF');
     setShowForm(true);
+  };
+
+  const getBabyPhotoUrl = (photoUrl?: string) => {
+    if (photoUrl) {
+      return `${API_URL}${photoUrl}`;
+    }
+    return null;
   };
 
   const babies = babiesData?.babies || [];
@@ -82,42 +93,49 @@ const Profiles = () => {
   return (
     <div className="pt-20 px-4 pb-8">
       <div className="max-w-4xl mx-auto">
+        <button
+          onClick={() => navigate('/')}
+          className="flex items-center space-x-2 text-text-secondary hover:text-text-primary mb-4 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span className="text-sm">Back to Home</span>
+        </button>
+
         <PageHeader title="Baby Profiles" subtitle="Manage your baby profiles" />
 
-        {/* Create/Edit Form */}
         {showForm && (
-          <GlassCard className="mb-8">
-            <h3 className="text-lg font-semibold text-text-primary mb-4">
+          <GlassCard className="mb-6">
+            <h3 className="text-sm font-medium text-text-primary mb-4">
               {editingBaby ? 'Edit Baby' : 'Add New Baby'}
             </h3>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm text-text-secondary mb-2">Name</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="w-full px-4 py-2 bg-background-light/50 border border-primary/30 rounded-lg text-text-primary"
+                  className="input-field"
                 />
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-2">Date of Birth</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Date of Birth</label>
                 <input
                   type="date"
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
                   required
                   max={new Date().toISOString().split('T')[0]}
-                  className="w-full px-4 py-2 bg-background-light/50 border border-primary/30 rounded-lg text-text-primary"
+                  className="input-field"
                 />
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-2">Gender (optional)</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Gender (optional)</label>
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="w-full px-4 py-2 bg-background-light/50 border border-primary/30 rounded-lg text-text-primary"
+                  className="input-field"
                 >
                   <option value="">Not specified</option>
                   <option value="male">Male</option>
@@ -125,15 +143,15 @@ const Profiles = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-2">Avatar Color</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Avatar Color</label>
                 <input
                   type="color"
                   value={avatarColor}
                   onChange={(e) => setAvatarColor(e.target.value)}
-                  className="w-full h-12 bg-background-light/50 border border-primary/30 rounded-lg"
+                  className="w-full h-10 bg-surface-light border border-border rounded-xl cursor-pointer"
                 />
               </div>
-              <div className="flex space-x-2">
+              <div className="flex space-x-3">
                 <button type="submit" className="glass-button" disabled={createBabyMutation.isPending || updateBabyMutation.isPending}>
                   {editingBaby ? (updateBabyMutation.isPending ? 'Saving...' : 'Save') : (createBabyMutation.isPending ? 'Creating...' : 'Create')}
                 </button>
@@ -144,7 +162,7 @@ const Profiles = () => {
                     setEditingBaby(null);
                     resetForm();
                   }}
-                  className="glass-button"
+                  className="secondary-button"
                 >
                   Cancel
                 </button>
@@ -153,7 +171,6 @@ const Profiles = () => {
           </GlassCard>
         )}
 
-        {/* Create Button */}
         {!showForm && (
           <button
             onClick={() => {
@@ -161,36 +178,43 @@ const Profiles = () => {
               setEditingBaby(null);
               resetForm();
             }}
-            className="glass-button flex items-center space-x-2 mb-8"
+            className="glass-button mb-6"
           >
             <Plus className="w-4 h-4" />
             <span>Add New Baby</span>
           </button>
         )}
 
-        {/* Babies List */}
         {isLoading ? (
-          <div className="text-text-secondary">Loading...</div>
+          <div className="text-text-secondary text-sm">Loading...</div>
         ) : babies.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {babies.map((baby) => (
               <GlassCard
                 key={baby.id}
-                className={`cursor-pointer hover:scale-105 transition-transform ${
-                  selectedBaby?.id === baby.id ? 'border-primary border-2' : ''
+                className={`cursor-pointer ${
+                  selectedBaby?.id === baby.id ? 'border-[#7B6CFF]' : ''
                 }`}
                 onClick={() => setSelectedBaby(baby)}
               >
-                <div className="flex items-center space-x-4 mb-4">
-                  <div
-                    className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold"
-                    style={{ backgroundColor: baby.avatarColor || '#22d3ee' }}
-                  >
-                    {baby.name.charAt(0)}
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold text-text-primary">{baby.name}</h3>
-                    <p className="text-text-secondary">{baby.age || 'Loading...'}</p>
+                <div className="flex items-center space-x-4 mb-3">
+                  {getBabyPhotoUrl(baby.photoUrl) ? (
+                    <img
+                      src={getBabyPhotoUrl(baby.photoUrl)!}
+                      alt={baby.name}
+                      className="w-14 h-14 rounded-xl object-cover border-2 border-border"
+                    />
+                  ) : (
+                    <div
+                      className="w-14 h-14 rounded-xl flex items-center justify-center text-lg font-semibold text-white"
+                      style={{ backgroundColor: baby.avatarColor || '#7B6CFF' }}
+                    >
+                      {baby.name.charAt(0)}
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-base font-semibold text-text-primary truncate">{baby.name}</h3>
+                    <p className="text-sm text-text-secondary">{baby.age || 'Loading...'}</p>
                   </div>
                 </div>
                 <div className="flex space-x-2">
@@ -199,9 +223,9 @@ const Profiles = () => {
                       e.stopPropagation();
                       startEdit(baby);
                     }}
-                    className="flex-1 pill-button bg-primary/20 text-primary hover:bg-primary/30"
+                    className="flex-1 pill-button bg-[#7B6CFF]/10 text-[#7B6CFF] hover:bg-[#7B6CFF]/20 text-sm"
                   >
-                    <Edit2 className="w-4 h-4 inline mr-2" />
+                    <Edit2 className="w-3.5 h-3.5 inline mr-1.5" />
                     Edit
                   </button>
                   <button
@@ -211,9 +235,9 @@ const Profiles = () => {
                         deleteBabyMutation.mutate(baby.id);
                       }
                     }}
-                    className="flex-1 pill-button bg-amber-500/20 text-amber-400 hover:bg-amber-500/30"
+                    className="flex-1 pill-button bg-[#FFBFA3]/10 text-[#FF9A76] hover:bg-[#FFBFA3]/20 text-sm"
                   >
-                    <Trash2 className="w-4 h-4 inline mr-2" />
+                    <Trash2 className="w-3.5 h-3.5 inline mr-1.5" />
                     Delete
                   </button>
                 </div>
@@ -223,14 +247,16 @@ const Profiles = () => {
         ) : (
           <GlassCard>
             <div className="text-center py-8">
-              <Baby className="w-16 h-16 text-text-secondary mx-auto mb-4" />
-              <p className="text-text-secondary">No baby profiles yet</p>
+              <div className="w-16 h-16 rounded-2xl bg-[#7B6CFF]/10 mx-auto mb-4 flex items-center justify-center">
+                <Baby className="w-8 h-8 text-[#7B6CFF]" />
+              </div>
+              <p className="text-sm text-text-secondary mb-4">No baby profiles yet</p>
               <button
                 onClick={() => {
                   setShowForm(true);
                   resetForm();
                 }}
-                className="glass-button mt-4"
+                className="glass-button"
               >
                 Create Your First Baby Profile
               </button>
@@ -243,4 +269,3 @@ const Profiles = () => {
 };
 
 export default Profiles;
-

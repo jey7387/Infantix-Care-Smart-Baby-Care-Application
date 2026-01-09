@@ -14,19 +14,19 @@ const StatsCard = ({ title, value, subtitle, icon: Icon, trend }: StatsCardProps
     <GlassCard>
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          <p className="text-sm text-text-secondary mb-1">{title}</p>
-          <p className="text-2xl font-bold text-text-primary">{value}</p>
+          <p className="text-xs uppercase tracking-wide text-text-muted mb-1">{title}</p>
+          <p className="text-xl font-semibold text-text-primary">{value}</p>
           {subtitle && (
-            <p className={`text-sm mt-1 ${
-              trend === 'up' ? 'text-primary' : trend === 'down' ? 'text-amber-400' : 'text-text-secondary'
+            <p className={`text-xs mt-1.5 ${
+              trend === 'up' ? 'text-[#7CECC3]' : trend === 'down' ? 'text-[#FFBFA3]' : 'text-text-secondary'
             }`}>
               {subtitle}
             </p>
           )}
         </div>
         {Icon && (
-          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-            <Icon className="w-5 h-5 text-primary" />
+          <div className="w-10 h-10 rounded-xl icon-container flex items-center justify-center">
+            <Icon className="w-5 h-5 text-[#7B6CFF]" />
           </div>
         )}
       </div>
@@ -35,4 +35,3 @@ const StatsCard = ({ title, value, subtitle, icon: Icon, trend }: StatsCardProps
 };
 
 export default StatsCard;
-

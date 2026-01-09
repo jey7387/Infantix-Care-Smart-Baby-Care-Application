@@ -97,3 +97,29 @@ export const createSleep = async (req: AuthRequest, res: Response): Promise<void
   }
 };
 
+export const deleteSleep = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const session = await prisma.sleepSession.findFirst({
+      where: { id },
+      include: { baby: true },
+    });
+
+    if (!session) {
+      res.status(404).json({ error: 'Sleep session not found' });
+      return;
+    }
+
+    if (session.baby.userId !== req.userId!) {
+      res.status(403).json({ error: 'Unauthorized' });
+      return;
+    }
+
+    await prisma.sleepSession.delete({ where: { id } });
+    res.json({ message: 'Sleep session deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting sleep session:', error);
+    res.status(500).json({ error: 'Failed to delete sleep session' });
+  }
+};

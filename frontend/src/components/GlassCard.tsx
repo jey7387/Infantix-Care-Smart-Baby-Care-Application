@@ -9,7 +9,7 @@ interface GlassCardProps {
 const GlassCard = ({ children, className = '', onClick }: GlassCardProps) => {
   return (
     <div
-      className={`glass-card p-6 ${onClick ? 'cursor-pointer hover:scale-[1.02] transition-transform' : ''} ${className}`}
+      className={`glass-card p-4 ${onClick ? 'cursor-pointer glass-hover' : ''} ${className}`}
       onClick={onClick}
     >
       {children}
@@ -18,4 +18,3 @@ const GlassCard = ({ children, className = '', onClick }: GlassCardProps) => {
 };
 
 export default GlassCard;
-

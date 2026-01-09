@@ -26,8 +26,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           const { user } = await authService.getMe();
           setUser(user);
         } catch (error) {
+          // Clear auth on error - server restart or invalid token
           localStorage.removeItem('token');
           localStorage.removeItem('user');
+          setUser(null);
         }
       }
       setLoading(false);
@@ -70,4 +72,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

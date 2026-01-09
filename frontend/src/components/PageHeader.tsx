@@ -9,12 +9,11 @@ interface PageHeaderProps {
 const PageHeader = ({ title, subtitle, children }: PageHeaderProps) => {
   return (
     <div className="mb-6">
-      <h1 className="text-3xl font-bold text-text-primary mb-2">{title}</h1>
-      {subtitle && <p className="text-text-secondary">{subtitle}</p>}
+      <h1 className="text-xl font-medium text-text-primary mb-1">{title}</h1>
+      {subtitle && <p className="text-sm text-text-secondary">{subtitle}</p>}
       {children}
     </div>
   );
 };
 
 export default PageHeader;
-

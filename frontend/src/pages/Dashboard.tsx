@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { useBaby } from '../context/BabyContext';
@@ -6,10 +7,13 @@ import PageHeader from '../components/PageHeader';
 import GlassCard from '../components/GlassCard';
 import StatsCard from '../components/StatsCard';
 import { format } from 'date-fns';
-import { UtensilsCrossed, Baby, Moon, Bell } from 'lucide-react';
+import { UtensilsCrossed, Baby, Moon, Bell, ArrowLeft } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const { selectedBaby } = useBaby();
+  const { theme } = useTheme();
 
   const { data: dashboardData, isLoading } = useQuery({
     queryKey: ['dashboard', selectedBaby?.id],
@@ -19,7 +23,7 @@ const Dashboard = () => {
 
   if (!selectedBaby) {
     return (
-      <div className="pt-20 px-4">
+      <div className="pt-20 px-6">
         <PageHeader title="Dashboard" subtitle="Select a baby profile to view analytics" />
       </div>
     );
@@ -27,9 +31,9 @@ const Dashboard = () => {
 
   if (isLoading) {
     return (
-      <div className="pt-20 px-4">
+      <div className="pt-20 px-6">
         <PageHeader title="Dashboard" />
-        <div className="text-text-secondary">Loading...</div>
+        <div className="text-text-secondary text-sm">Loading...</div>
       </div>
     );
   }
@@ -52,15 +56,33 @@ const Dashboard = () => {
     diapers: stat.diaperCount,
   }));
 
+  const chartColors = {
+    grid: theme === 'dark' ? '#252538' : '#E3E4EC',
+    axis: theme === 'dark' ? '#6B6B7B' : '#8B8B97',
+    primary: theme === 'dark' ? '#7B6CFF' : '#7B6CFF',
+    secondary: theme === 'dark' ? '#CFC7FF' : '#A18CFF',
+    tooltip: {
+      bg: theme === 'dark' ? '#161623' : '#FFFFFF',
+      border: theme === 'dark' ? '#252538' : '#E3E4EC',
+    },
+  };
+
   return (
-    <div className="pt-20 px-4 pb-8">
+    <div className="pt-20 px-6 pb-8">
       <div className="max-w-7xl mx-auto">
+        <button
+          onClick={() => navigate('/')}
+          className="flex items-center space-x-2 text-text-secondary hover:text-text-primary mb-4 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span className="text-sm">Back to Home</span>
+        </button>
+
         <PageHeader
           title="Dashboard"
           subtitle={`Analytics for ${selectedBaby.name}`}
         />
 
-        {/* Today at a Glance */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           {todayStats && avgStats && (
             <>
@@ -93,28 +115,27 @@ const Dashboard = () => {
           )}
         </div>
 
-        {/* Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Feeding Chart */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
           <GlassCard>
-            <h3 className="text-lg font-semibold text-text-primary mb-4">Feeding: Last 7 Days</h3>
-            <ResponsiveContainer width="100%" height={300}>
+            <h3 className="text-sm font-semibold text-text-primary mb-4">Feeding: Last 7 Days</h3>
+            <ResponsiveContainer width="100%" height={260}>
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#22d3ee" opacity={0.2} />
-                <XAxis dataKey="date" stroke="#9ca3af" />
-                <YAxis stroke="#9ca3af" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                <XAxis dataKey="date" stroke={chartColors.axis} fontSize={12} />
+                <YAxis stroke={chartColors.axis} fontSize={12} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0f172a',
-                    border: '1px solid #22d3ee',
-                    borderRadius: '8px',
+                    backgroundColor: chartColors.tooltip.bg,
+                    border: `1px solid ${chartColors.tooltip.border}`,
+                    borderRadius: '12px',
+                    fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="feeding" fill="#22d3ee" />
+                <Bar dataKey="feeding" fill={chartColors.primary} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
             {todayStats && avgStats && (
-              <p className="text-sm text-text-secondary mt-4">
+              <p className="text-xs text-text-secondary mt-3">
                 Today's feeding is {todayStats.feedingDuration > avgStats.feedingDuration
                   ? 'above'
                   : todayStats.feedingDuration < avgStats.feedingDuration
@@ -124,64 +145,65 @@ const Dashboard = () => {
             )}
           </GlassCard>
 
-          {/* Sleep Chart */}
           <GlassCard>
-            <h3 className="text-lg font-semibold text-text-primary mb-4">Sleep: Last 7 Days</h3>
-            <ResponsiveContainer width="100%" height={300}>
+            <h3 className="text-sm font-semibold text-text-primary mb-4">Sleep: Last 7 Days</h3>
+            <ResponsiveContainer width="100%" height={260}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#22d3ee" opacity={0.2} />
-                <XAxis dataKey="date" stroke="#9ca3af" />
-                <YAxis stroke="#9ca3af" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                <XAxis dataKey="date" stroke={chartColors.axis} fontSize={12} />
+                <YAxis stroke={chartColors.axis} fontSize={12} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0f172a',
-                    border: '1px solid #22d3ee',
-                    borderRadius: '8px',
+                    backgroundColor: chartColors.tooltip.bg,
+                    border: `1px solid ${chartColors.tooltip.border}`,
+                    borderRadius: '12px',
+                    fontSize: '12px',
                   }}
                 />
-                <Line type="monotone" dataKey="sleep" stroke="#22d3ee" strokeWidth={2} />
+                <Line type="monotone" dataKey="sleep" stroke={chartColors.primary} strokeWidth={2} dot={{ r: 4, fill: chartColors.primary }} />
               </LineChart>
             </ResponsiveContainer>
           </GlassCard>
         </div>
 
-        {/* Diaper Activity */}
         <GlassCard className="mb-8">
-          <h3 className="text-lg font-semibold text-text-primary mb-4">Diaper Activity</h3>
-          <ResponsiveContainer width="100%" height={300}>
+          <h3 className="text-sm font-semibold text-text-primary mb-4">Diaper Activity</h3>
+          <ResponsiveContainer width="100%" height={260}>
             <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#22d3ee" opacity={0.2} />
-              <XAxis dataKey="date" stroke="#9ca3af" />
-              <YAxis stroke="#9ca3af" />
+              <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+              <XAxis dataKey="date" stroke={chartColors.axis} fontSize={12} />
+              <YAxis stroke={chartColors.axis} fontSize={12} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0f172a',
-                  border: '1px solid #22d3ee',
-                  borderRadius: '8px',
+                  backgroundColor: chartColors.tooltip.bg,
+                  border: `1px solid ${chartColors.tooltip.border}`,
+                  borderRadius: '12px',
+                  fontSize: '12px',
                 }}
               />
-              <Legend />
-              <Bar dataKey="diapers" fill="#22d3ee" />
+              <Legend wrapperStyle={{ fontSize: '12px' }} />
+              <Bar dataKey="diapers" fill={chartColors.secondary} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </GlassCard>
 
-        {/* Upcoming Reminders */}
         {dashboardData?.reminders && dashboardData.reminders.length > 0 && (
           <GlassCard>
             <div className="flex items-center space-x-2 mb-4">
-              <Bell className="w-5 h-5 text-primary" />
-              <h3 className="text-lg font-semibold text-text-primary">Upcoming Reminders</h3>
+              <div className="w-8 h-8 rounded-xl bg-[#7B6CFF]/10 flex items-center justify-center">
+                <Bell className="w-4 h-4 text-[#7B6CFF]" />
+              </div>
+              <h3 className="text-sm font-semibold text-text-primary">Upcoming Reminders</h3>
             </div>
-            <div className="space-y-2">
-              {dashboardData.reminders.map((reminder) => (
+            <div className="space-y-3">
+              {dashboardData.reminders.filter(r => r != null).map((reminder) => (
                 <div
                   key={reminder.id}
-                  className="p-3 rounded-lg bg-background-light/50 border border-primary/20"
+                  className="p-4 rounded-xl bg-surface-light border border-border"
                 >
-                  <p className="text-text-primary">{reminder.config.message || reminder.type}</p>
-                  {reminder.nextRunAt && (
-                    <p className="text-sm text-text-secondary">
+                  <p className="text-sm text-text-primary font-medium">{reminder?.config?.message || reminder?.type || 'Reminder'}</p>
+                  {reminder?.nextRunAt && (
+                    <p className="text-xs text-text-secondary mt-1">
                       {format(new Date(reminder.nextRunAt), 'MMM d, h:mm a')}
                     </p>
                   )}
@@ -196,4 +218,3 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
-

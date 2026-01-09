@@ -81,3 +81,29 @@ export const createDiaper = async (req: AuthRequest, res: Response): Promise<voi
   }
 };
 
+export const deleteDiaper = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const diaper = await prisma.diaperLog.findFirst({
+      where: { id },
+      include: { baby: true },
+    });
+
+    if (!diaper) {
+      res.status(404).json({ error: 'Diaper log not found' });
+      return;
+    }
+
+    if (diaper.baby.userId !== req.userId!) {
+      res.status(403).json({ error: 'Unauthorized' });
+      return;
+    }
+
+    await prisma.diaperLog.delete({ where: { id } });
+    res.json({ message: 'Diaper log deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting diaper log:', error);
+    res.status(500).json({ error: 'Failed to delete diaper log' });
+  }
+};

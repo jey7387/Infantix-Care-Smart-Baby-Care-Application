@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Bell, BellOff } from 'lucide-react';
+import { Plus, Trash2, Bell, BellOff, ArrowLeft } from 'lucide-react';
 import { useBaby } from '../context/BabyContext';
 import api from '../services/api';
 import PageHeader from '../components/PageHeader';
@@ -9,6 +10,7 @@ import { Reminder } from '../types';
 import { format } from 'date-fns';
 
 const Reminders = () => {
+  const navigate = useNavigate();
   const { selectedBaby } = useBaby();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
@@ -91,33 +93,39 @@ const Reminders = () => {
   return (
     <div className="pt-20 px-4 pb-8">
       <div className="max-w-4xl mx-auto">
+        <button
+          onClick={() => navigate('/')}
+          className="flex items-center space-x-2 text-text-secondary hover:text-text-primary mb-4 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span className="text-sm">Back to Home</span>
+        </button>
+
         <PageHeader
           title="Reminders & Alerts"
           subtitle={`Managing reminders for ${selectedBaby.name}`}
         />
 
-        {/* Create Reminder Button */}
         {!showForm && (
           <button
             onClick={() => setShowForm(true)}
-            className="glass-button flex items-center space-x-2 mb-8"
+            className="glass-button mb-6"
           >
             <Plus className="w-4 h-4" />
             <span>Create Reminder</span>
           </button>
         )}
 
-        {/* Create Reminder Form */}
         {showForm && (
-          <GlassCard className="mb-8">
-            <h3 className="text-lg font-semibold text-text-primary mb-4">New Reminder</h3>
+          <GlassCard className="mb-6">
+            <h3 className="text-sm font-medium text-text-primary mb-4">New Reminder</h3>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm text-text-secondary mb-2">Type</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Type</label>
                 <select
                   value={reminderType}
                   onChange={(e) => setReminderType(e.target.value as any)}
-                  className="w-full px-4 py-2 bg-background-light/50 border border-primary/30 rounded-lg text-text-primary"
+                  className="input-field"
                 >
                   <option value="feeding">Feeding</option>
                   <option value="sleep">Sleep</option>
@@ -126,26 +134,26 @@ const Reminders = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-2">Time</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Time</label>
                 <input
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                   required
-                  className="w-full px-4 py-2 bg-background-light/50 border border-primary/30 rounded-lg text-text-primary"
+                  className="input-field"
                 />
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-2">Message</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Message</label>
                 <input
                   type="text"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Reminder message"
-                  className="w-full px-4 py-2 bg-background-light/50 border border-primary/30 rounded-lg text-text-primary"
+                  className="input-field"
                 />
               </div>
-              <div className="flex space-x-2">
+              <div className="flex space-x-3">
                 <button type="submit" className="glass-button" disabled={createReminderMutation.isPending}>
                   {createReminderMutation.isPending ? 'Creating...' : 'Create'}
                 </button>
@@ -156,7 +164,7 @@ const Reminders = () => {
                     setTime('');
                     setMessage('');
                   }}
-                  className="glass-button"
+                  className="secondary-button"
                 >
                   Cancel
                 </button>
@@ -165,37 +173,36 @@ const Reminders = () => {
           </GlassCard>
         )}
 
-        {/* Reminders List */}
         <GlassCard>
-          <h3 className="text-lg font-semibold text-text-primary mb-4">Active Reminders</h3>
+          <h3 className="text-sm font-medium text-text-primary mb-3">Active Reminders</h3>
           {reminders.length > 0 ? (
             <div className="space-y-2">
               {reminders.map((reminder) => (
                 <div
                   key={reminder.id}
-                  className="p-4 rounded-lg bg-background-light/50 border border-primary/20"
+                  className="p-3 rounded-xl bg-surface-light border border-border"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-1">
                         {reminder.isActive ? (
-                          <Bell className="w-4 h-4 text-primary" />
+                          <Bell className="w-3.5 h-3.5 text-[#7B6CFF]" />
                         ) : (
-                          <BellOff className="w-4 h-4 text-text-secondary" />
+                          <BellOff className="w-3.5 h-3.5 text-text-secondary" />
                         )}
-                        <span className="text-text-primary font-medium capitalize">{reminder.type}</span>
+                        <span className="text-sm text-text-primary font-medium capitalize">{reminder.type}</span>
                         {!reminder.isActive && (
-                          <span className="text-xs text-text-secondary">(inactive)</span>
+                          <span className="text-xs text-text-muted">(inactive)</span>
                         )}
                       </div>
-                      <p className="text-text-secondary text-sm">{reminder.config.message || reminder.type}</p>
+                      <p className="text-xs text-text-secondary">{reminder.config.message || reminder.type}</p>
                       {reminder.nextRunAt && (
-                        <p className="text-xs text-text-secondary mt-1">
+                        <p className="text-xs text-text-muted mt-0.5">
                           Next: {format(new Date(reminder.nextRunAt), 'MMM d, h:mm a')}
                         </p>
                       )}
                     </div>
-                    <div className="flex space-x-2">
+                    <div className="flex space-x-1">
                       <button
                         onClick={() => {
                           toggleReminderMutation.mutate({
@@ -203,18 +210,18 @@ const Reminders = () => {
                             isActive: !reminder.isActive,
                           });
                         }}
-                        className="p-2 rounded-lg hover:bg-background-light transition-colors"
+                        className="p-2 rounded-xl hover:bg-background transition-colors"
                         title={reminder.isActive ? 'Deactivate' : 'Activate'}
                       >
                         {reminder.isActive ? (
-                          <Bell className="w-4 h-4 text-primary" />
+                          <Bell className="w-4 h-4 text-[#7B6CFF]" />
                         ) : (
                           <BellOff className="w-4 h-4 text-text-secondary" />
                         )}
                       </button>
                       <button
                         onClick={() => deleteReminderMutation.mutate(reminder.id)}
-                        className="p-2 rounded-lg hover:bg-background-light transition-colors text-amber-400"
+                        className="p-2 rounded-xl hover:bg-background transition-colors text-[#FF9A76]"
                         title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -225,7 +232,12 @@ const Reminders = () => {
               ))}
             </div>
           ) : (
-            <p className="text-text-secondary">No reminders created yet</p>
+            <div className="text-center py-6">
+              <div className="w-12 h-12 rounded-xl bg-[#7B6CFF]/10 mx-auto mb-3 flex items-center justify-center">
+                <Bell className="w-6 h-6 text-[#7B6CFF]" />
+              </div>
+              <p className="text-sm text-text-secondary">No reminders created yet</p>
+            </div>
           )}
         </GlassCard>
       </div>
@@ -234,4 +246,3 @@ const Reminders = () => {
 };
 
 export default Reminders;
-

@@ -28,6 +28,7 @@ model Baby {
   dob         DateTime
   gender      String?
   avatarColor String?  @default("#22d3ee")
+  photoUrl    String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -39,6 +40,11 @@ model Baby {
   growthEntries     GrowthEntry[]
   babyVaccinations  BabyVaccination[]
   reminders         Reminder[]
+  milestones        Milestone[]
+  reports           Report[]
+  memories          Memory[]
+  memoryFolders      MemoryFolder[]
+  developmentMilestones DevelopmentMilestoneProgress[]
 }
 
 model FeedingSession {
@@ -48,6 +54,8 @@ model FeedingSession {
   startTime      DateTime
   endTime        DateTime?
   durationSeconds Int?
+  side           String?  // "left" | "right" | "both" for nursing
+  quantity       Float?   // ml for bottle, grams for solids
   notes          String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -161,3 +169,88 @@ model Reminder {
   @@index([babyId, isActive])
 }
 
+model Milestone {
+  id        String   @id @default(cuid())
+  babyId    String
+  title     String
+  date      DateTime
+  category  String?
+  photoUrl  String?
+  notes     String?
+  ageGroup  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, date])
+  @@index([babyId, ageGroup])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  babyId     String
+  title      String?
+  date       DateTime
+  fileUrl    String
+  fileType   String   // "pdf" | "image"
+  reportType String?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, date])
+}
+
+model MemoryFolder {
+  id        String   @id @default(cuid())
+  babyId    String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  baby    Baby     @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  memories Memory[]
+
+  @@index([babyId])
+}
+
+model Memory {
+  id        String   @id @default(cuid())
+  babyId    String
+  photoUrl  String
+  month     String   // "2024-01" format
+  caption   String?
+  location  String?
+  mood      String?
+  notes     String?
+  folderId  String?
+  isFavorite Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  baby   Baby         @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  folder MemoryFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+
+  @@index([babyId, month])
+  @@index([babyId, folderId])
+  @@index([babyId, isFavorite])
+}
+
+model DevelopmentMilestoneProgress {
+  id            String   @id @default(cuid())
+  babyId        String
+  milestoneId   String   // Reference to predefined milestone (e.g., "1m-motor-1")
+  ageGroup      String   // "1-month", "3-month", "12-15-months", "2-years", etc.
+  completed     Boolean  @default(false)
+  completedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@unique([babyId, milestoneId])
+  @@index([babyId, ageGroup])
+}

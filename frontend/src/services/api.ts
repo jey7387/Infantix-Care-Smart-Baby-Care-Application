@@ -1,9 +1,9 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_URL = import.meta.env.VITE_API_URL?.trim();
 
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_URL || undefined,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -18,10 +18,17 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle auth errors
+// Handle auth errors and connection issues
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Handle connection errors gracefully
+    if (error.code === 'ECONNREFUSED' || error.message?.includes('Network Error')) {
+      console.warn('Backend server is not running. Please start the backend server on port 5000.');
+      // Don't redirect on connection errors, just log
+      return Promise.reject(error);
+    }
+    
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
@@ -32,4 +39,3 @@ api.interceptors.response.use(
 );
 
 export default api;
-

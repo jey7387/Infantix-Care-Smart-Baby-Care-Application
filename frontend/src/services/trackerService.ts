@@ -17,9 +17,16 @@ export const trackerService = {
     startTime: string;
     endTime?: string;
     durationSeconds?: number;
+    side?: 'left' | 'right' | 'both';
+    quantity?: number;
     notes?: string;
   }): Promise<{ feeding: FeedingSession }> {
     const response = await api.post<{ feeding: FeedingSession }>('/api/feeding', data);
+    return response.data;
+  },
+
+  async deleteFeeding(id: string): Promise<{ message: string }> {
+    const response = await api.delete<{ message: string }>(`/api/feeding/${id}`);
     return response.data;
   },
 
@@ -39,6 +46,11 @@ export const trackerService = {
     notes?: string;
   }): Promise<{ diaper: DiaperLog }> {
     const response = await api.post<{ diaper: DiaperLog }>('/api/diapers', data);
+    return response.data;
+  },
+
+  async deleteDiaper(id: string): Promise<{ message: string }> {
+    const response = await api.delete<{ message: string }>(`/api/diapers/${id}`);
     return response.data;
   },
 
@@ -63,6 +75,11 @@ export const trackerService = {
     return response.data;
   },
 
+  async deleteSleep(id: string): Promise<{ message: string }> {
+    const response = await api.delete<{ message: string }>(`/api/sleep/${id}`);
+    return response.data;
+  },
+
   // Growth
   async getGrowthEntries(babyId: string, from?: string, to?: string): Promise<{ entries: GrowthEntry[] }> {
     const params = new URLSearchParams({ babyId });
@@ -84,4 +101,3 @@ export const trackerService = {
     return response.data;
   },
 };
-
